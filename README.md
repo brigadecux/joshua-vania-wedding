@@ -1,46 +1,33 @@
 # Romantic Garden Wedding Invitation — Joshua & Vania
 
-Prototype website statis untuk undangan pernikahan.
+Website undangan statis untuk GitHub Pages.
 
-## Cara preview
-1. Ekstrak ZIP.
-2. Buka `index.html` di browser modern (Chrome, Safari, Edge).
-3. Uji tombol Buka Undangan, countdown, navigasi, RSVP, dan link Google Maps.
+## Data acara
+- Joshua & Vania
+- 27 November 2027
+- Malaka, Bandung
 
-## Data saat ini
-- Mempelai: Joshua & Vania
-- Tanggal: 27 November 2027
-- Venue: Malaka
-- Kota: Bandung
-- Bahasa: Indonesia
+## RSVP Google Sheets
+Form RSVP diarahkan ke Google Apps Script Web App yang telah diberikan pemilik.
 
-## Sebelum dipublikasikan
-Lengkapi dan periksa:
-- Jam akad dan resepsi.
-- Alamat lengkap serta tautan Google Maps yang tepat untuk venue Malaka.
-- Foto asli prewedding.
-- Nama orang tua (jika ingin ditampilkan).
-- Detail rekening / e-wallet (jika digunakan).
-- Nomor WhatsApp penerima RSVP atau integrasi Google Sheets/database.
+Payload yang dikirim:
+- `nama`
+- `kehadiran` (`Hadir` atau `Tidak Hadir`)
+- `jumlah` (0 jika tidak hadir)
+- `ucapan`
 
-## Catatan fungsionalitas
-- Countdown berjalan otomatis menuju 27 November 2027 pukul 09.00 WIB sebagai nilai sementara.
-- RSVP demo dan ucapan tersimpan di `localStorage` browser tamu, bukan terkirim ke pemilik undangan.
-- Foto ilustrasi diambil dari URL Unsplash dan memerlukan koneksi internet.
-- Link peta saat ini mencari "Malaka Bandung"; pastikan pin/alamat venue benar sebelum dibagikan.
+Catatan teknis: browser mengirim request `no-cors` agar tidak memicu preflight lintas-origin. Browser tidak dapat membaca balasan server, sehingga pesan di halaman berarti permintaan telah dikirim oleh browser, bukan verifikasi bahwa baris sudah masuk. Selalu lakukan satu pengujian dan periksa tab `RSVP` di Google Sheets.
 
-## Publikasi
-### GitHub Pages
-1. Buat repository GitHub baru.
-2. Upload `index.html`.
-3. Buka Settings → Pages.
-4. Pilih deploy dari branch `main`, folder `/root`, lalu Save.
-5. Tunggu proses publikasi dan gunakan URL yang diberikan GitHub.
+## Update di GitHub Pages
+1. Extract ZIP ini.
+2. Buka repository GitHub `joshua-vania-wedding`.
+3. Upload/replace `index.html` dan `README.md` di root repository.
+4. Commit changes ke branch `main`.
+5. Tunggu GitHub Pages selesai deploy, lalu refresh website.
 
-### Netlify
-1. Buka Netlify dan login.
-2. Pilih Add new site → Deploy manually.
-3. Seret folder hasil ekstrak ke area deploy.
-4. Gunakan URL Netlify yang muncul; domain dapat diatur kemudian.
-
-Untuk RSVP lintas perangkat, sambungkan form ke Google Sheets (misalnya Apps Script) atau layanan database/form endpoint sebelum publikasi.
+## Sebelum undangan dibagikan
+- Lengkapi waktu akad dan resepsi.
+- Pastikan alamat Malaka dan pin Google Maps benar.
+- Ganti foto ilustrasi dengan foto milik pasangan.
+- Lengkapi informasi wedding gift jika akan digunakan.
+- Uji RSVP dan pastikan respons muncul di Google Sheets.

@@ -189,7 +189,7 @@ textarea{min-height:105px;resize:vertical}
    <label for="guestCount">Jumlah tamu</label><select id="guestCount" name="guestCount"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
    <label for="message">Ucapan & doa</label><textarea id="message" name="message" maxlength="500" placeholder="Tuliskan ucapan dan doa terbaik..."></textarea>
    <button class="btn" type="submit" style="width:100%;margin-top:20px">Kirim Konfirmasi ♡</button>
-   <p class="notice">Mode demo: data RSVP disimpan di browser perangkat ini saja. Hubungkan ke Google Sheets atau layanan database agar pasangan dapat menerima rekap dari semua tamu.</p>
+   <p class="notice" id="rsvpStatus">Data konfirmasi akan dikirim ke database RSVP pasangan.</p>
   </form>
   <div id="wishesList" class="wishes" aria-live="polite"></div>
  </div>
@@ -234,19 +234,44 @@ function updateCountdown(){
 updateCountdown();setInterval(updateCountdown,1000);
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2600)}
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function loadWishes(){
- const list=document.getElementById('wishesList');let data=[];
- try{data=JSON.parse(localStorage.getItem('jvWeddingWishes')||'[]')}catch(e){}
- list.innerHTML=data.map(x=>`<div class="wish"><strong>${safeText(x.name)} · ${safeText(x.attendance)}</strong><p>${safeText(x.message||'Terima kasih atas undangannya.')}</p></div>`).join('');
-}
-document.getElementById('rsvpForm').addEventListener('submit',e=>{
- e.preventDefault();const f=new FormData(e.currentTarget);
- const item={name:f.get('guestName').trim(),attendance:f.get('attendance'),count:f.get('guestCount'),message:f.get('message').trim(),createdAt:new Date().toISOString()};
- let data=[];try{data=JSON.parse(localStorage.getItem('jvWeddingWishes')||'[]')}catch(e){}
- data.unshift(item);localStorage.setItem('jvWeddingWishes',JSON.stringify(data.slice(0,50)));
- loadWishes();e.currentTarget.reset();showToast('Terima kasih! RSVP tersimpan di perangkat ini.');
+const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxVRk2wcfQMZsH7dvxtktMOWwu1QhEHLHau9vSss64ytFGZ9usTt9Ygkb6zE86H5G-7/exec';
+const rsvpForm = document.getElementById('rsvpForm');
+const rsvpStatus = document.getElementById('rsvpStatus');
+rsvpForm.addEventListener('submit', async e => {
+ e.preventDefault();
+ const button = rsvpForm.querySelector('button[type="submit"]');
+ const f = new FormData(rsvpForm);
+ const attendance = f.get('attendance');
+ const payload = {
+   nama: String(f.get('guestName') || '').trim(),
+   kehadiran: attendance === 'Tidak hadir' ? 'Tidak Hadir' : 'Hadir',
+   jumlah: attendance === 'Tidak hadir' ? 0 : Number(f.get('guestCount')),
+   ucapan: String(f.get('message') || '').trim()
+ };
+ if (!payload.nama) return;
+ button.disabled = true;
+ button.textContent = 'Mengirim...';
+ rsvpStatus.textContent = 'Sedang mengirim konfirmasi ke database RSVP...';
+ try {
+   // text/plain avoids a browser CORS preflight; Apps Script reads the JSON body.
+   // no-cors makes the response opaque, so the browser cannot verify the sheet write.
+   await fetch(RSVP_ENDPOINT, {
+     method: 'POST',
+     mode: 'no-cors',
+     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+     body: JSON.stringify(payload)
+   });
+   rsvpForm.reset();
+   rsvpStatus.textContent = 'Permintaan RSVP sudah dikirim. Terima kasih!';
+   showToast('Konfirmasi RSVP telah dikirim.');
+ } catch (error) {
+   rsvpStatus.textContent = 'Pengiriman belum berhasil. Silakan coba kembali atau hubungi keluarga mempelai.';
+   showToast('RSVP belum berhasil dikirim.');
+ } finally {
+   button.disabled = false;
+   button.textContent = 'Kirim Konfirmasi ♡';
+ }
 });
-loadWishes();
 // Optional personalized greeting: append ?to=Nama%20Tamu to the invitation URL.
 const params=new URLSearchParams(location.search),to=params.get('to');
 if(to){document.getElementById('guestGreeting').textContent=to;document.getElementById('guestName').value=to;}
