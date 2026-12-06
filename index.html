@@ -370,7 +370,7 @@ function checkDuplicateName() {
   const alreadySubmitted = publicRsvps.some(item => normalizeGuestName(item.nama) === normalized);
   if (alreadySubmitted) {
     submitButton.disabled = true;
-    duplicateMessage.textContent = 'Nama sudah digunakan atau sudah pernah mengirim konfirmasi RSVP.';
+    duplicateMessage.textContent = 'ⓘ Nama sudah digunakan atau sudah pernah mengirim konfirmasi RSVP.';
     duplicateMessage.style.display = 'block';
     return true;
   }
