@@ -303,7 +303,7 @@ async function openInvitation(){
     control.setAttribute('aria-label', 'Hentikan musik');
   } catch (error) {
     control.classList.remove('playing');
-    control.textContent = '▶️';
+    control.textContent = '▶︎';
     control.setAttribute('aria-label', 'Putar musik');
   }
 }
@@ -318,12 +318,12 @@ function toggleMusic(){
       control.textContent = '♫';
       control.setAttribute('aria-label', 'Hentikan musik');
     }).catch(() => {
-      control.textContent = '▶️';
+      control.textContent = '▶︎';
     });
   } else {
     music.pause();
     control.classList.remove('playing');
-    control.textContent = '▶️';
+    control.textContent = '▶︎';
     control.setAttribute('aria-label', 'Putar musik');
   }
 }
