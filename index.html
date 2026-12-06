@@ -101,6 +101,35 @@ textarea{min-height:105px;resize:vertical}
  .topnav{gap:12px}.topnav a{font-size:.61rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+.music-control {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 20;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--sage-dark);
+  border-radius: 50%;
+  background: var(--sage-dark);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0,0,0,.18);
+}
+
+.music-control:hover {
+  transform: scale(1.05);
+}
+
+.music-control.playing {
+  animation: musicPulse 2s infinite;
+}
+
+@keyframes musicPulse {
+  0%, 100% { box-shadow: 0 0 0 0 #78866b55; }
+  50% { box-shadow: 0 0 0 9px #78866b00; }
+}
 </style>
 </head>
 <body>
@@ -241,13 +270,64 @@ textarea{min-height:105px;resize:vertical}
 </footer>
 </div>
 <div id="toast" class="toast hidden" role="status"></div>
+
+// Backsoung Music
+<audio id="weddingMusic" src="backsound.mp3"
+       preload="auto" loop></audio>
+<button id="musicControl"
+        class="music-control hidden"
+        onclick="toggleMusic()"
+        aria-label="Putar musik"
+        title="Putar / Hentikan musik">
+  ♫
+</button>
 <script>
 const weddingDate = new Date('2027-11-27T09:00:00+07:00');
-function openInvitation(){
+
+async function openInvitation(){
   document.getElementById('invitation').classList.remove('hidden');
   document.getElementById('cover').classList.add('hidden');
+
   window.scrollTo({top:0,behavior:'smooth'});
+
+  // Backsound Music
+  const music = document.getElementById('weddingMusic');
+  const control = document.getElementById('musicControl');
+
+  control.classList.remove('hidden');
+
+  try {
+    await music.play();
+    control.classList.add('playing');
+    control.textContent = '♫';
+    control.setAttribute('aria-label', 'Hentikan musik');
+  } catch (error) {
+    control.classList.remove('playing');
+    control.textContent = '▶️';
+    control.setAttribute('aria-label', 'Putar musik');
+  }
 }
+
+function toggleMusic(){
+  const music = document.getElementById('weddingMusic');
+  const control = document.getElementById('musicControl');
+
+  if (music.paused) {
+    music.play().then(() => {
+      control.classList.add('playing');
+      control.textContent = '♫';
+      control.setAttribute('aria-label', 'Hentikan musik');
+    }).catch(() => {
+      control.textContent = '▶️';
+    });
+  } else {
+    music.pause();
+    control.classList.remove('playing');
+    control.textContent = '▶️';
+    control.setAttribute('aria-label', 'Putar musik');
+  }
+}
+
 function updateCountdown(){
  const diff=weddingDate-new Date();
  if(diff<=0){['days','hours','minutes','seconds'].forEach(id=>document.getElementById(id).textContent='0');return}
