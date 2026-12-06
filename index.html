@@ -179,6 +179,7 @@ textarea{min-height:105px;resize:vertical}
  </div>
 </section>
 
+// Menu RSVP
 <section class="section" id="rsvp">
  <div class="wrap center">
   <div class="eyebrow">Kehadiran Anda berarti bagi kami</div>
@@ -187,6 +188,10 @@ textarea{min-height:105px;resize:vertical}
   <form class="form-card" id="rsvpForm">
    <label for="guestName">Nama Undangan</label>
    <input id="guestName" name="guestName" required maxlength="80" autocomplete="name" placeholder="Masukkan nama Anda">
+   <p id="duplicateNameStatus"
+     style="display:none;color:#b54747;font-size:13px;margin:6px 0 14px;text-align:left;"
+     role="alert">
+   </p>
    <label>Konfirmasi Kehadiran</label>
    <div class="radio-row">
     <label><input type="radio" name="attendance" value="Hadir" required> Hadir</label>
@@ -355,16 +360,22 @@ async function refreshPublicRsvps() {
 
 function checkDuplicateName() {
   const normalized = normalizeGuestName(guestNameInput.value);
+  const duplicateMessage = document.getElementById('duplicateNameStatus');
   if (!normalized) {
+    duplicateMessage.style.display = 'none';
+    duplicateMessage.textContent = '';
     submitButton.disabled = isSubmitting;
     return false;
   }
   const alreadySubmitted = publicRsvps.some(item => normalizeGuestName(item.nama) === normalized);
   if (alreadySubmitted) {
     submitButton.disabled = true;
-    rsvpStatus.textContent = 'Nama ini sudah tercatat mengirim konfirmasi. RSVP tidak dapat dikirim kembali.';
+    duplicateMessage.textContent = 'Nama sudah digunakan atau sudah pernah mengirim konfirmasi RSVP.';
+    duplicateMessage.style.display = 'block';
     return true;
   }
+  duplicateMessage.style.display = 'none';
+  duplicateMessage.textContent = '';
   submitButton.disabled = isSubmitting;
   if (!isSubmitting) rsvpStatus.textContent = 'Setiap nama hanya dapat mengirimkan satu konfirmasi.';
   return false;
