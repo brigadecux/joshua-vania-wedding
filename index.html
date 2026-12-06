@@ -29,6 +29,7 @@ a{color:inherit}
 .lead{max-width:600px;margin:0 auto;color:var(--muted);font: .95rem/1.8 Arial,sans-serif}
 .btn{border:1px solid var(--sage-dark);background:var(--sage-dark);color:white;padding:13px 22px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:600 .78rem Arial,sans-serif;letter-spacing:.08em;cursor:pointer;transition:.2s}
 .btn:hover{background:#3e5039;transform:translateY(-2px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .btn.outline{background:transparent;color:var(--sage-dark)}
 .btn.outline:hover{background:var(--sage-pale)}
 .cover{min-height:100svh;display:grid;place-items:center;padding:24px;background:
@@ -110,8 +111,7 @@ textarea{min-height:105px;resize:vertical}
     <h1 class="script">Joshua <span class="amp">&</span><br>Vania</h1>
     <div class="date">27 NOVEMBER 2027</div>
     <div class="invite-to">Kepada Yth. Bapak/Ibu/Saudara/i</div>
-    <div id="guestGreeting" style="font-size:1.1rem">Tamu Undangan</div>
-    <div id="inviteCodeCover" class="small" style="margin-top:8px"></div>
+    <div style="font-size:1.1rem">Tamu Undangan</div>
     <button class="btn" onclick="openInvitation()">Buka Undangan <span aria-hidden="true">♡</span></button>
   </div>
 </section>
@@ -181,22 +181,41 @@ textarea{min-height:105px;resize:vertical}
 
 <section class="section" id="rsvp">
  <div class="wrap center">
-  <div class="eyebrow">Kehadiran Anda berarti bagi kami</div><h2 class="section-title script">Konfirmasi Kehadiran</h2>
-  <p class="lead">Mohon isi konfirmasi kehadiran dan ucapan untuk kedua mempelai.</p>
+  <div class="eyebrow">Kehadiran Anda berarti bagi kami</div>
+  <h2 class="section-title script">Konfirmasi Kehadiran</h2>
+  <p class="lead">Silakan isi konfirmasi kehadiran dan ucapan untuk kedua mempelai. Setiap nama hanya dapat mengirimkan satu konfirmasi.</p>
   <form class="form-card" id="rsvpForm">
-   <label for="guestName">Nama Undangan</label><input id="guestName" name="guestName" readonly required maxlength="80" placeholder="Nama sesuai undangan">
-   <p class="notice" id="inviteIdNote">Buka undangan melalui link personal untuk mengirim RSVP.</p>
+   <label for="guestName">Nama Undangan</label>
+   <input id="guestName" name="guestName" required maxlength="80" autocomplete="name" placeholder="Masukkan nama Anda">
    <label>Konfirmasi Kehadiran</label>
-   <div class="radio-row"><label><input type="radio" name="attendance" value="Hadir" checked> Hadir</label><label><input type="radio" name="attendance" value="Tidak hadir"> Tidak dapat hadir</label></div>
-   <label for="guestCount">Jumlah tamu</label><select id="guestCount" name="guestCount"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
-   <label for="message">Ucapan & doa</label><textarea id="message" name="message" maxlength="500" placeholder="Tuliskan ucapan dan doa terbaik..."></textarea>
-   <button class="btn" type="submit" style="width:100%;margin-top:20px">Kirim Konfirmasi ♡</button>
-   <p class="notice" id="rsvpStatus">Data konfirmasi akan dikirim ke database RSVP pasangan.</p>
+   <div class="radio-row">
+    <label><input type="radio" name="attendance" value="Hadir" required> Hadir</label>
+    <label><input type="radio" name="attendance" value="Tidak Hadir" required> Tidak dapat hadir</label>
+   </div>
+   <div id="guestCountWrap" class="hidden">
+    <label for="guestCount">Jumlah Tamu</label>
+    <select id="guestCount" name="guestCount">
+     <option value="1">1 orang</option><option value="2">2 orang</option>
+     <option value="3">3 orang</option><option value="4">4 orang</option>
+     <option value="5">5 orang</option><option value="6">6 orang</option>
+     <option value="7">7 orang</option><option value="8">8 orang</option>
+     <option value="9">9 orang</option><option value="10">10 orang</option>
+    </select>
+   </div>
+   <label for="message">Ucapan &amp; Doa</label>
+   <textarea id="message" name="message" maxlength="500" placeholder="Tuliskan ucapan dan doa terbaik..."></textarea>
+   <button class="btn" id="submitRsvp" type="submit" style="width:100%;margin-top:20px">Kirim Konfirmasi ♡</button>
+   <p class="notice" id="rsvpStatus" role="status">Setiap nama hanya dapat mengirimkan satu konfirmasi.</p>
   </form>
-  <div id="wishesList" class="wishes" aria-live="polite"></div>
+  <div style="margin-top:54px">
+   <div class="eyebrow">Terima kasih atas doa Anda</div>
+   <h2 class="section-title script" style="font-size:2.2rem">Konfirmasi &amp; Ucapan Tamu</h2>
+   <p class="lead">Berikut konfirmasi kehadiran dan ucapan dari para tamu undangan.</p>
+   <div id="rsvpSummary" class="notice" aria-live="polite">Memuat data konfirmasi...</div>
+   <div id="wishesList" class="wishes" aria-live="polite"></div>
+  </div>
  </div>
 </section>
-
 <section class="section soft" id="gift">
  <div class="wrap center">
   <div class="eyebrow">Tanda kasih</div><h2 class="section-title script">Wedding Gift</h2>
@@ -237,66 +256,177 @@ updateCountdown();setInterval(updateCountdown,1000);
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2600)}
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxVRk2wcfQMZsH7dvxtktMOWwu1QhEHLHau9vSss64ytFGZ9usTt9Ygkb6zE86H5G-7/exec';
-const params = new URLSearchParams(location.search);
-const inviteId = (params.get('id') || '').trim().toUpperCase();
-const inviteName = (params.get('to') || '').trim();
-const validInviteId = /^INV\d{3,}$/.test(inviteId);
+
 const rsvpForm = document.getElementById('rsvpForm');
 const rsvpStatus = document.getElementById('rsvpStatus');
 const guestNameInput = document.getElementById('guestName');
-const inviteIdNote = document.getElementById('inviteIdNote');
-const inviteCodeCover = document.getElementById('inviteCodeCover');
+const guestCount = document.getElementById('guestCount');
+const guestCountWrap = document.getElementById('guestCountWrap');
+const submitButton = document.getElementById('submitRsvp');
+const wishesList = document.getElementById('wishesList');
+const rsvpSummary = document.getElementById('rsvpSummary');
 
-if (validInviteId && inviteName) {
-  document.getElementById('guestGreeting').textContent = inviteName;
-  guestNameInput.value = inviteName;
-  inviteCodeCover.textContent = 'Kode undangan: ' + inviteId;
-  inviteIdNote.textContent = 'Undangan personal untuk ' + inviteName + ' (' + inviteId + ').';
-} else {
-  guestNameInput.value = '';
-  guestNameInput.placeholder = 'ID undangan personal tidak ditemukan';
-  rsvpStatus.textContent = 'Untuk mengirim RSVP, gunakan link undangan personal yang diberikan keluarga mempelai.';
-  inviteIdNote.textContent = 'ID undangan tidak ditemukan. Hubungi keluarga mempelai untuk mendapatkan link personal.';
-  rsvpForm.querySelector('button[type="submit"]').disabled = true;
+let publicRsvps = [];
+let isSubmitting = false;
+
+function normalizeGuestName(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('id-ID');
 }
 
-rsvpForm.addEventListener('submit', async e => {
-  e.preventDefault();
-  if (!validInviteId || !inviteName) {
-    showToast('Link undangan personal tidak valid.');
+function jsonpReadRsvps() {
+  return new Promise((resolve, reject) => {
+    const callbackName = 'rsvpPublicCallback_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let finished = false;
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+    };
+    const timeout = setTimeout(() => {
+      if (finished) return;
+      finished = true; cleanup();
+      reject(new Error('Waktu tunggu data RSVP habis.'));
+    }, 15000);
+    window[callbackName] = data => {
+      if (finished) return;
+      finished = true; clearTimeout(timeout); cleanup(); resolve(data);
+    };
+    script.onerror = () => {
+      if (finished) return;
+      finished = true; clearTimeout(timeout); cleanup();
+      reject(new Error('Data RSVP belum dapat dimuat.'));
+    };
+    script.src = RSVP_ENDPOINT + '?callback=' + encodeURIComponent(callbackName) + '&t=' + Date.now();
+    document.body.appendChild(script);
+  });
+}
+
+function renderPublicRsvps() {
+  wishesList.innerHTML = '';
+  if (!publicRsvps.length) {
+    rsvpSummary.textContent = 'Belum ada konfirmasi kehadiran.';
     return;
   }
-  const button = rsvpForm.querySelector('button[type="submit"]');
-  const f = new FormData(rsvpForm);
-  const attendance = f.get('attendance');
-  const payload = {
-    idUndangan: inviteId,
-    nama: inviteName,
-    kehadiran: attendance === 'Tidak hadir' ? 'Tidak Hadir' : 'Hadir',
-    jumlah: attendance === 'Tidak hadir' ? 0 : Number(f.get('guestCount')),
-    ucapan: String(f.get('message') || '').trim()
-  };
-  button.disabled = true;
-  button.textContent = 'Mengirim...';
-  rsvpStatus.textContent = 'Sedang mengirim konfirmasi ke database RSVP...';
+  const hadir = publicRsvps.filter(item => item.kehadiran === 'Hadir').length;
+  const tidakHadir = publicRsvps.filter(item => item.kehadiran === 'Tidak Hadir').length;
+  rsvpSummary.textContent = publicRsvps.length + ' konfirmasi · ' + hadir + ' hadir · ' + tidakHadir + ' tidak dapat hadir';
+
+  publicRsvps.slice().reverse().forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'wish';
+    const name = document.createElement('strong');
+    name.textContent = item.nama || 'Tamu Undangan';
+    const detail = document.createElement('p');
+    detail.textContent = 'Konfirmasi: ' + item.kehadiran + ' · Jumlah tamu: ' + Number(item.jumlah || 0) + ' orang';
+    card.appendChild(name);
+    card.appendChild(detail);
+    if (item.ucapan) {
+      const message = document.createElement('p');
+      message.textContent = item.ucapan;
+      card.appendChild(message);
+    }
+    wishesList.appendChild(card);
+  });
+  checkDuplicateName();
+}
+
+async function refreshPublicRsvps() {
+  try {
+    const result = await jsonpReadRsvps();
+    if (!result || result.success !== true || !Array.isArray(result.entries)) {
+      throw new Error('Format data RSVP tidak sesuai.');
+    }
+    publicRsvps = result.entries;
+    renderPublicRsvps();
+    return true;
+  } catch (error) {
+    rsvpSummary.textContent = 'Data konfirmasi belum dapat dimuat. Silakan muat ulang halaman beberapa saat lagi.';
+    return false;
+  }
+}
+
+function checkDuplicateName() {
+  const normalized = normalizeGuestName(guestNameInput.value);
+  if (!normalized) {
+    submitButton.disabled = isSubmitting;
+    return false;
+  }
+  const alreadySubmitted = publicRsvps.some(item => normalizeGuestName(item.nama) === normalized);
+  if (alreadySubmitted) {
+    submitButton.disabled = true;
+    rsvpStatus.textContent = 'Nama ini sudah tercatat mengirim konfirmasi. RSVP tidak dapat dikirim kembali.';
+    return true;
+  }
+  submitButton.disabled = isSubmitting;
+  if (!isSubmitting) rsvpStatus.textContent = 'Setiap nama hanya dapat mengirimkan satu konfirmasi.';
+  return false;
+}
+
+document.querySelectorAll('input[name="attendance"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const isPresent = document.querySelector('input[name="attendance"]:checked')?.value === 'Hadir';
+    guestCountWrap.classList.toggle('hidden', !isPresent);
+    guestCount.disabled = !isPresent;
+  });
+});
+
+guestNameInput.addEventListener('input', checkDuplicateName);
+
+rsvpForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (isSubmitting) return;
+
+  const nama = guestNameInput.value.trim().replace(/\s+/g, ' ');
+  const attendance = document.querySelector('input[name="attendance"]:checked')?.value;
+  const jumlah = attendance === 'Hadir' ? Number(guestCount.value) : 0;
+  const ucapan = document.getElementById('message').value.trim();
+
+  if (!nama || !attendance) {
+    rsvpStatus.textContent = 'Mohon isi nama dan pilih konfirmasi kehadiran.';
+    return;
+  }
+  if (checkDuplicateName()) return;
+
+  isSubmitting = true;
+  submitButton.disabled = true;
+  submitButton.textContent = 'Mengirim...';
+  rsvpStatus.textContent = 'Sedang menyimpan konfirmasi Anda...';
+
   try {
     await fetch(RSVP_ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ nama, kehadiran: attendance, jumlah, ucapan })
     });
-    rsvpStatus.textContent = 'Permintaan RSVP sudah dikirim. Terima kasih!';
-    showToast('Konfirmasi RSVP telah dikirim.');
-    document.getElementById('message').value = '';
+
+    let found = false;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      await refreshPublicRsvps();
+      found = publicRsvps.some(item => normalizeGuestName(item.nama) === normalizeGuestName(nama));
+      if (found) break;
+    }
+
+    if (found) {
+      rsvpStatus.textContent = 'Konfirmasi Anda sudah tersimpan. Terima kasih atas konfirmasi dan doa Anda.';
+      showToast('Konfirmasi berhasil tersimpan.');
+      rsvpForm.reset();
+      guestCountWrap.classList.add('hidden');
+      guestCount.disabled = false;
+    } else {
+      rsvpStatus.textContent = 'Konfirmasi belum dapat diverifikasi. Periksa koneksi lalu muat ulang halaman sebelum mencoba kembali.';
+    }
   } catch (error) {
-    rsvpStatus.textContent = 'Pengiriman belum berhasil. Silakan coba kembali atau hubungi keluarga mempelai.';
-    showToast('RSVP belum berhasil dikirim.');
+    rsvpStatus.textContent = 'Pengiriman belum dapat dipastikan. Silakan muat ulang halaman dan periksa daftar konfirmasi sebelum mencoba kembali.';
   } finally {
-    button.disabled = false;
-    button.textContent = 'Kirim Konfirmasi ♡';
+    isSubmitting = false;
+    submitButton.textContent = 'Kirim Konfirmasi ♡';
+    checkDuplicateName();
   }
 });
+
+refreshPublicRsvps();
 </script>
 </body>
 </html>

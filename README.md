@@ -1,43 +1,37 @@
-# Romantic Garden Wedding Invitation — Joshua & Vania
+# Joshua & Vania — Romantic Garden Wedding Invitation
 
-Website undangan statis untuk GitHub Pages.
+## RSVP dengan satu link bersama
+- Semua tamu menggunakan satu link undangan publik.
+- Tidak menggunakan ID personal dan tidak membutuhkan Guest List.
+- Nama tamu diisi langsung pada formulir.
+- Satu nama hanya dapat mengirim satu konfirmasi, dengan validasi di server.
+- Website menampilkan nama, status kehadiran, jumlah tamu, serta ucapan & doa.
 
-## Data acara
-- Joshua & Vania
-- 27 November 2027
-- Malaka, Bandung
+Website: https://brigadecux.github.io/joshua-vania-wedding/
 
-## RSVP Google Sheets
-Form RSVP diarahkan ke Google Apps Script Web App yang telah diberikan pemilik.
+## Google Sheets
+Spreadsheet ID: 1M27Hf8DiFkRNt3qlBAprhnHBVEyGQb7daH-qMn8O3wI
+Tab yang digunakan: RSVP
+Kolom A-F: Timestamp | Nama Tamu | Kehadiran | Jumlah Tamu | Ucapan | Sumber
 
-Payload yang dikirim:
-- `nama`
-- `kehadiran` (`Hadir` atau `Tidak Hadir`)
-- `jumlah` (0 jika tidak hadir)
-- `ucapan`
+Kolom G lama (ID Undangan) tidak lagi digunakan. Tab Guest List tidak lagi digunakan oleh sistem baru; biarkan sebagai arsip atau hapus setelah backup jika sudah yakin tidak dibutuhkan.
 
-Catatan teknis: browser mengirim request `no-cors` agar tidak memicu preflight lintas-origin. Browser tidak dapat membaca balasan server, sehingga pesan di halaman berarti permintaan telah dikirim oleh browser, bukan verifikasi bahwa baris sudah masuk. Selalu lakukan satu pengujian dan periksa tab `RSVP` di Google Sheets.
+## Update Apps Script
+1. Buka project Apps Script yang terhubung ke spreadsheet.
+2. Ganti seluruh isi Code.gs dengan isi `AppsScript_Shared_RSVP.txt`.
+3. Save.
+4. Deploy > Manage deployments > Edit deployment aktif.
+5. Pilih New version lalu Deploy. URL /exec tetap sama.
+6. Web App harus berjalan sebagai pemilik script dan dapat diakses publik agar tamu bisa mengirim RSVP.
 
-## Update di GitHub Pages
-1. Extract ZIP ini.
-2. Buka repository GitHub `joshua-vania-wedding`.
-3. Upload/replace `index.html` dan `README.md` di root repository.
-4. Commit changes ke branch `main`.
-5. Tunggu GitHub Pages selesai deploy, lalu refresh website.
+## Update GitHub Pages
+1. Upload `index.html` baru ke repository `brigadecux/joshua-vania-wedding`.
+2. Commit ke branch main.
+3. Tunggu GitHub Pages selesai publish.
 
-## Sebelum undangan dibagikan
-- Lengkapi waktu akad dan resepsi.
-- Pastikan alamat Malaka dan pin Google Maps benar.
-- Ganti foto ilustrasi dengan foto milik pasangan.
-- Lengkapi informasi wedding gift jika akan digunakan.
-- Uji RSVP dan pastikan respons muncul di Google Sheets.
-
-
-## RSVP dengan ID Undangan
-
-Website versi ini membaca parameter `id` dan `to` dari URL personal. Contoh:
-
-- `https://brigadecux.github.io/joshua-vania-wedding/?id=INV001&to=Keluarga%20Joshua`
-- `https://brigadecux.github.io/joshua-vania-wedding/?id=INV002&to=Keluarga%20Vania`
-
-Form RSVP mengirim `idUndangan` ke Google Apps Script. Pastikan fungsi `doPost(e)` pada Apps Script sudah diperbarui untuk memvalidasi ID pada tab `Guest List` dan menyimpan ID tersebut di kolom G tab `RSVP`. Link personal sebaiknya dibagikan hanya kepada penerima undangan; ID INV001, INV002, dan seterusnya adalah pengenal, bukan kata sandi.
+## Catatan penting
+- Pencegahan duplikat berdasarkan nama setelah normalisasi huruf besar/kecil dan spasi. Dua orang berbeda dengan nama identik dapat dianggap orang yang sama.
+- Daftar konfirmasi ditampilkan secara publik. Hindari menulis informasi pribadi di kolom ucapan.
+- Hapus baris uji coba seperti `Test RSVP` dari tab RSVP sebelum membagikan link.
+- Data lama yang tersimpan di RSVP tetap dipertahankan dan dapat ikut tampil. Periksa data uji coba sebelum publikasi.
+- Simpan backup spreadsheet sebelum menghapus tab Guest List atau mengubah struktur.
