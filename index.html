@@ -314,12 +314,20 @@ function renderPublicRsvps() {
   publicRsvps.slice().reverse().forEach(item => {
     const card = document.createElement('article');
     card.className = 'wish';
+
+    // Nama undangan
     const name = document.createElement('strong');
     name.textContent = item.nama || 'Tamu Undangan';
-    const detail = document.createElement('p');
-    detail.textContent = 'Konfirmasi: ' + item.kehadiran + ' · Jumlah tamu: ' + Number(item.jumlah || 0) + ' orang';
     card.appendChild(name);
-    card.appendChild(detail);
+
+    // Detail kehadiran hanya ditampilkan jika Hadir
+    if (item.kehadiran === 'Hadir') {
+      const detail = document.createElement('p');
+      detail.textContent = 'Konfirmasi: Hadir · Jumlah tamu: ' + Number(item.jumlah || 0) + ' orang';
+      card.appendChild(name);
+    }
+
+    // Ucapan dan doa
     if (item.ucapan) {
       const message = document.createElement('p');
       message.textContent = item.ucapan;
