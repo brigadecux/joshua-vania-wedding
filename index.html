@@ -324,7 +324,7 @@ function renderPublicRsvps() {
     if (item.kehadiran === 'Hadir') {
       const detail = document.createElement('p');
       detail.textContent = 'Konfirmasi: Hadir · Jumlah tamu: ' + Number(item.jumlah || 0) + ' orang';
-      card.appendChild(name);
+      card.appendChild(detail);
     }
 
     // Ucapan dan doa
