@@ -225,28 +225,32 @@ textarea{min-height:105px;resize:vertical}
   color: #536B56;
 }
 
-/* Smooth transition cover to invitation */
-
+/* CROSSFADE TRANSITION */
 #cover {
+  position: relative;
+  z-index: 2;
   opacity: 1;
-  transition: opacity 0.8s ease;
+  transition: opacity 1.2s ease;
 }
-
 #cover.fade-out {
   opacity: 0;
   pointer-events: none;
 }
-
+/* Halaman utama */
 #invitation {
-  opacity: 0;
-  transition: opacity 1s ease;
+  opacity: 1;
+  transition: opacity 1.2s ease;
 }
-
+/* Saat baru dibuka, halaman utama disembunyikan */
+#invitation.hidden {
+  display: none;
+}
+#invitation.fade-start {
+  opacity: 0;
+}
 #invitation.fade-in {
   opacity: 1;
 }
-
-/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
   #cover,
   #invitation {
