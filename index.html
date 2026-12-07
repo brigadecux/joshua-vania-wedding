@@ -149,18 +149,56 @@ textarea{min-height:105px;resize:vertical}
   0%, 100% { box-shadow: 0 0 0 0 #78866b55; }
   50% { box-shadow: 0 0 0 9px #78866b00; }
 }
+
+/* Staggered Fade In Animation */
+.fade-in-item {
+  opacity: 0;
+  transform: translateY(22px);
+  animation: weddingFadeIn 1s ease-out forwards;
+}
+
+@keyframes weddingFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animation delay */
+.fade-delay-1 { animation-delay: 0.3s; }
+.fade-delay-2 { animation-delay: 0.7s; }
+.fade-delay-3 { animation-delay: 1.1s; }
+.fade-delay-4 { animation-delay: 1.6s; }
+.fade-delay-5 { animation-delay: 2.0s; }
+.fade-delay-6 { animation-delay: 2.4s; }
+.fade-delay-7 { animation-delay: 2.8s; }
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-item {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
 </style>
 </head>
+  
 <body>
 <section class="cover" id="cover">
   <div class="cover-card">
-    <div class="eyebrow">Undangan Pernikahan</div>
-    <div class="ornament">❧ ✿ ❧</div>
-    <h1 class="script">Joshua <span class="amp">&</span><br>Vania</h1>
-    <div class="date">27 NOVEMBER 2027</div>
-    <div class="invite-to">Kepada Yth. Bapak/Ibu/Saudara/i</div>
-    <div style="font-size:1.1rem">Tamu Undangan</div>
-    <button class="btn" onclick="openInvitation()">Buka Undangan <span aria-hidden="true">♡</span></button>
+    <div class="eyebrow fade-in-item fade-delay-1">Undangan Pernikahan</div>
+    <div class="ornament fade-in-item fade-delay-2">❧ ✿ ❧</div>
+    <h1 class="script fade-in-item fade-delay-3">Joshua <span class="amp">&</span><br>Vania</h1>
+    <div class="date fade-in-item fade-delay-4">27 NOVEMBER 2027</div>
+    <div class="invite-to fade-in-item fade-delay-5">Kepada Yth. Bapak/Ibu/Saudara/i</div>
+    <div class="fade-in-item fade-delay-6" style="font-size:1.1rem">Tamu Undangan</div>
+    <button class="btn fade-in-item fade-delay-7" onclick="openInvitation()">Buka Undangan <span aria-hidden="true">♡</span></button>
   </div>
 </section>
 
