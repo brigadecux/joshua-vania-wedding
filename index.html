@@ -230,7 +230,7 @@ textarea{min-height:105px;resize:vertical}
   position: relative;
   z-index: 2;
   opacity: 1;
-  transition: opacity 1.2s ease;
+  transition: opacity 1.2s ease-in-out;
 }
 #cover.fade-out {
   opacity: 0;
@@ -238,12 +238,9 @@ textarea{min-height:105px;resize:vertical}
 }
 /* Halaman utama */
 #invitation {
+  position: relative;
   opacity: 1;
-  transition: opacity 1.2s ease;
-}
-/* Saat baru dibuka, halaman utama disembunyikan */
-#invitation.hidden {
-  display: none;
+  transition: opacity 1.2s ease-in-out;
 }
 #invitation.fade-start {
   opacity: 0;
