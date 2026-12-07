@@ -450,27 +450,27 @@ async function openInvitation(){
   const cover = document.getElementById('cover');
   const invitation = document.getElementById('invitation');
 
-  // Fade out cover
+  // Siapkan halaman utama di belakang cover
+  invitation.classList.remove('hidden');
+  invitation.classList.add('fade-start');
+
+  // Pastikan browser merender halaman utama
+  await new Promise(resolve => requestAnimationFrame(resolve));
+
+  // Mulai Crossfade secara bersamaan
   cover.classList.add('fade-out');
+  invitation.classList.add('fade-in');
 
-  // Tampilkan halaman utama setelah cover memudar
-  setTimeout(() => {
-    cover.style.display = 'none';
-    invitation.classList.remove('hidden');
+  invitation.classList.remove('fade-start');
 
-    // Mulai fade in halaman utama
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        invitation.classList.add('fade-in');
-      });
-    });
+  // Tunggu transisi selesai
+  await new Promise(resolve => setTimeout(resolve, 1200));
 
-    // Scroll ke bagian beranda
-    window.scrollTo({
-      top: 0,
-      behavior: 'instant'
-    });
-  }, 800);
+  // Hilangkan cover setelah transisi
+  cover.style.display = 'none';
+
+  // Kembali ke posisi paling atas
+  window.scrollTo(0, 0);
 
   // Jalankan Backsound
   const music = document.getElementById('weddingMusic');
