@@ -224,6 +224,35 @@ textarea{min-height:105px;resize:vertical}
   background-color: #ffffff;
   color: #536B56;
 }
+
+/* Smooth transition cover to invitation */
+
+#cover {
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+#cover.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#invitation {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+#invitation.fade-in {
+  opacity: 1;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  #cover,
+  #invitation {
+    transition: none;
+  }
+}
 </style>
 </head>
   
@@ -414,11 +443,32 @@ const PLAY_ICON = `
 </svg>`;
   
 async function openInvitation(){
-  document.getElementById('invitation').classList.remove('hidden');
-  document.getElementById('cover').classList.add('hidden');
+  const cover = document.getElementById('cover');
+  const invitation = document.getElementById('invitation');
 
-  window.scrollTo({top:0,behavior:'smooth'});
+  // Fade out cover
+  cover.classList.add('fade-out');
 
+  // Tampilkan halaman utama setelah cover memudar
+  setTimeout(() => {
+    cover.style.display = 'none';
+    invitation.classList.remove('hidden');
+
+    // Mulai fade in halaman utama
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        invitation.classList.add('fade-in');
+      });
+    });
+
+    // Scroll ke bagian beranda
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant'
+    });
+  }, 800);
+
+  // Jalankan Backsound
   const music = document.getElementById('weddingMusic');
   const control = document.getElementById('musicControl');
 
