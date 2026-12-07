@@ -450,24 +450,24 @@ async function openInvitation(){
   // Siapkan halaman utama di belakang cover
   invitation.classList.remove('hidden');
   invitation.classList.add('fade-start');
-
-  // Pastikan browser merender halaman utama
-  await new Promise(resolve => requestAnimationFrame(resolve));
-
-  // Mulai Crossfade secara bersamaan
+  // Paksa browser merender beranda
+  void invitation.offsetHeight;
+  // Tunggu satu frame agar opacity 0 diterapkan
+  await new Promise(resolve =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(resolve)
+    )
+  );
+  // Mulai kedua animasi secara bersamaan
   cover.classList.add('fade-out');
   invitation.classList.add('fade-in');
-
-  invitation.classList.remove('fade-start');
-
-  // Tunggu transisi selesai
-  await new Promise(resolve => setTimeout(resolve, 1200));
-
-  // Hilangkan cover setelah transisi
+  // Tunggu animasi selesai
+  await new Promise(resolve => setTimeout(resolve, 1300));
+  // Hilangkan cover setelah crossfade
   cover.style.display = 'none';
-
   // Kembali ke posisi paling atas
   window.scrollTo(0, 0);
+
 
   // Jalankan Backsound
   const music = document.getElementById('weddingMusic');
