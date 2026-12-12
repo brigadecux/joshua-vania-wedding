@@ -25,7 +25,7 @@ a{color:inherit}
 .btn.outline:hover{background:var(--sage-pale)}
 .cover{min-height:100svh;display:grid;place-items:center;padding:24px;background:
 linear-gradient(rgba(34,50,35,.30),rgba(34,50,35,.42)),
-url('assets/images/mempelai.avif') center/cover}
+url('mempelai.avif') center/cover}
 .cover-card{width:min(100%,560px);padding:clamp(28px,7vw,58px) 24px;text-align:center;color:#fff;background:rgba(247,247,235,.13);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(5px);box-shadow:0 20px 80px #26352633}
 .cover .eyebrow{color:#f6f4e9}
 .cover h1{font-size:clamp(3.2rem,11vw,6.1rem);font-weight:400;line-height:.98;margin:22px 0}
@@ -280,11 +280,11 @@ textarea{min-height:105px;resize:vertical}
 }
 /* Bride background */
 .person-section.bride {
-  background-image: url("assets/images/bride.jpeg");
+  background-image: url("bride.jpeg");
 }
 /* Groom background */
 .person-section.groom {
-  background-image: url("assets/images/groom.jpg");
+  background-image: url("groom.jpg");
   background-position: center 25%;
 }
 /* Dark gradient overlay */
